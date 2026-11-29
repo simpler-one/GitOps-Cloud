@@ -23,7 +23,7 @@ resource "aws_subnet" "subnets"{
   tags = merge(
     {
         Name = "terraform-gitops-eks"
-        "kubernetes.io/cluster/pulseops-cluster" = "shared"
+        "kubernetes.io/cluster/gitops-cluster" = "shared"
     },
     each.value.type == "public" ? { "kubernetes.io/role/elb" = "1" } : {},
     each.value.type == "private" ? { "kubernetes.io/role/internal-elb" = "1" } : {}, 

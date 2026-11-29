@@ -103,11 +103,6 @@ resource "helm_release" "actions_runner_controller" {
   create_namespace = true
   wait             = true # equivalent to --wait
 
-  # Attach your values YAML file here
-  values = [
-    file("${path.module}/configs/runner-config.yaml")
-  ]
-
   # Equivalent to --set=authSecret.create=true and --set=authSecret.github_token=...
   set {
     name  = "authSecret.create"
@@ -125,6 +120,11 @@ resource "helm_release" "actions_runner_controller" {
     helm_release.cert_manager,
     aws_eks_access_policy_association.github_actions_admin
   ]
+}
+
+resource "kubectl_manifest" "arc_runner"{
+  yaml_body = file("${path.module}/configs/runner-config.yaml")
+  depends_on = [helm_release.actions_runner_controller]
 }
 
 resource "aws_eks_addon" "vpc_cni" {

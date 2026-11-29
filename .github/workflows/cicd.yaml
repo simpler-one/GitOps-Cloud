@@ -40,6 +40,8 @@ jobs:
 
       - name: getting artifacts
         uses: actions/checkout@v4
+        with:
+            token: ${{ secrets.ARC_TOKEN }}
 
       - name: update app chart values
         run: |

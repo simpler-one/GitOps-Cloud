@@ -67,7 +67,7 @@ resource "helm_release" "argocd" {
 }
 
 resource "kubectl_manifest" "python_app" {
-  yamlbody   = file("${path.module}/argocd-application.yaml")
+  yaml_body   = file("${path.module}/argocd-application.yaml")
   depends_on = [helm_release.argocd]
 }
 

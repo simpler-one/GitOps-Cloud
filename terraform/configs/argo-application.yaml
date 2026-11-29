@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: python-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/simpler-one/GitOps-Cloud.git
+    targetRevision: master
+    path: charts/python-app           # Folder in your repo containing K8s YAML files or Helm charts
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: python         # Target namespace where Flask pods will run
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true  # Automatically creates 'python' namespace if missing

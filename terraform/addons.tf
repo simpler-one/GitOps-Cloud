@@ -66,6 +66,11 @@ resource "helm_release" "argocd" {
 
 }
 
+resource "kubectl_manifest" "python_app" {
+  manifest   = yamldecode(file("${path.module}/argocd-application.yaml"))
+  depends_on = [helm_release.argocd]
+}
+
 resource "helm_release" "cert_manager" {
   name             = "cert-manager"
   repository       = "https://charts.jetstack.io"

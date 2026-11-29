@@ -26,8 +26,8 @@ repoServer:
 applicationSet:
   replicas: 1
 
-global:
-  domain: argocd.test.com # /R
+# global:
+#   domain: argocd.test.com # /R
 
 certificate:
   enabled: true

@@ -141,6 +141,7 @@ resource "aws_eks_addon" "vpc_cni" {
 
   depends_on = [
     aws_eks_cluster.eks,
-    aws_eks_access_policy_association.github_actions_admin
+    aws_eks_access_policy_association.github_actions_admin,
+    helm_release.cert_manager
   ]
 }

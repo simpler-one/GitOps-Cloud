@@ -133,6 +133,12 @@ resource "aws_eks_addon" "vpc_cni" {
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 
+  configuration_values = jsonencode({
+    env = {
+      ENABLE_PREFIX_DELEGATION = "true"
+    }
+  })
+
   depends_on = [
     aws_eks_cluster.eks,
     aws_eks_access_policy_association.github_actions_admin

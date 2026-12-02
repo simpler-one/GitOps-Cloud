@@ -7,7 +7,7 @@ module "lb_controller_irsa" {
 
   oidc_providers = {
     ex = {
-      provider_arn               = aws_iam_openid_connect_provider.eks_oidc.arn
+      provider_arn               = var.eks_oidc_arn
       namespace_service_accounts = ["kube-system:aws-load-balancer-controller"]
     }
   }
@@ -21,9 +21,9 @@ resource "helm_release" "aws_load_balancer_controller" {
 
   values = [
     yamlencode({
-      clusterName = aws_eks_cluster.eks.name
+      clusterName = var.eks_cluster.name
       region      = "ap-south-1"       # 👈 CRITICAL FIX
-      vpcId       = aws_vpc.vpc.id      # 👈 CRITICAL FIX
+      vpcId       = var.vpc      # 👈 CRITICAL FIX
       serviceAccount = {
         create = true
         name   = "aws-load-balancer-controller"
@@ -35,11 +35,11 @@ resource "helm_release" "aws_load_balancer_controller" {
   ]
 
   # 👈 Prevents Helm deletion failures during terraform destroy
-  depends_on = [
-    aws_eks_cluster.eks,
-    aws_eks_node_group.private_nodes,
-    aws_eks_access_policy_association.github_actions_admin
-  ]
+  # depends_on = [
+  #   aws_eks_cluster.eks,
+  #   aws_eks_node_group.private_nodes,
+  #   aws_eks_access_policy_association.github_actions_admin
+  # ]
 
 }
 
@@ -59,10 +59,10 @@ resource "helm_release" "argocd" {
     file("${path.module}/configs/argo-config.yaml")
   ]
 
-  depends_on = [
-    aws_eks_access_policy_association.github_actions_admin,
-    aws_eks_node_group.private_nodes,
-  ]
+  # depends_on = [
+  #   aws_eks_access_policy_association.github_actions_admin,
+  #   aws_eks_node_group.private_nodes,
+  # ]
 
 }
 
@@ -87,10 +87,10 @@ resource "helm_release" "cert_manager" {
   }
 
   depends_on = [
-    aws_eks_cluster.eks,
-    aws_eks_node_group.private_nodes,
+    # aws_eks_cluster.eks,
+    # aws_eks_node_group.private_nodes,
     helm_release.aws_load_balancer_controller,
-    aws_eks_access_policy_association.github_actions_admin
+    # aws_eks_access_policy_association.github_actions_admin
   ]
 }
 
@@ -115,32 +115,14 @@ resource "helm_release" "actions_runner_controller" {
   }
 
   depends_on = [
-    aws_eks_cluster.eks,
-    aws_eks_node_group.private_nodes,
+    # aws_eks_cluster.eks,
+    # aws_eks_node_group.private_nodes,
     helm_release.cert_manager,
-    aws_eks_access_policy_association.github_actions_admin
+    # aws_eks_access_policy_association.github_actions_admin
   ]
 }
 
 resource "kubectl_manifest" "arc_runner"{
   yaml_body = file("${path.module}/configs/runner-config.yaml")
   depends_on = [helm_release.actions_runner_controller]
-}
-
-resource "aws_eks_addon" "vpc_cni" {
-  cluster_name                = aws_eks_cluster.eks.name
-  addon_name                  = "vpc-cni"
-  resolve_conflicts_on_create = "OVERWRITE"
-  resolve_conflicts_on_update = "OVERWRITE"
-
-  configuration_values = jsonencode({
-    env = {
-      ENABLE_PREFIX_DELEGATION = "true"
-    }
-  })
-
-  depends_on = [
-    aws_eks_cluster.eks,
-    aws_eks_access_policy_association.github_actions_admin
-  ]
 }

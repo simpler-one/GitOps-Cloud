@@ -59,10 +59,11 @@ resource "helm_release" "argocd" {
     file("${path.module}/configs/argo-config.yaml")
   ]
 
-  # depends_on = [
+  depends_on = [
+    helm_release.aws_load_balancer_controller
   #   aws_eks_access_policy_association.github_actions_admin,
   #   aws_eks_node_group.private_nodes,
-  # ]
+  ]
 
 }
 
